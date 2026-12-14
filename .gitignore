@@ -221,3 +221,24 @@ __marimo__/
 
 # Streamlit
 .streamlit/secrets.toml
+
+# Local datasets, generated warehouse and web bundles
+/data/
+/frontend/node_modules/
+/frontend/dist/
+/frontend/test-results/
+/frontend/playwright-report/
+/dbt/target/
+/dbt/logs/
+/dbt/.user.yml
+
+/.venv-dbt/
+/frontend/.npm-cache/
+
+# Data source downloads and atomic local files
+*.zip
+*.zip.part*
+*.duckdb
+*.duckdb.wal
+olist_*_dataset.csv
+product_category_name_translation.csv

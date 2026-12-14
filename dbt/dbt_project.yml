@@ -1,0 +1,9 @@
+name: mavih
+version: '0.1.0'
+config-version: 2
+profile: mavih
+model-paths: [models]
+clean-targets: [target, dbt_packages]
+models:
+  mavih:
+    +materialized: table

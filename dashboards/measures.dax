@@ -1,0 +1,50 @@
+// Crie cada medida separadamente no Power BI Desktop.
+Receita produtos =
+CALCULATE(SUM(fact_order_items[price]), KEEPFILTERS(fact_orders[commercial] = TRUE()))
+
+Frete =
+CALCULATE(SUM(fact_order_items[freight]), KEEPFILTERS(fact_orders[commercial] = TRUE()))
+
+Itens =
+CALCULATE(COUNTROWS(fact_order_items), KEEPFILTERS(fact_orders[commercial] = TRUE()))
+
+Pedidos comerciais =
+VAR PorItens = ISCROSSFILTERED(dim_product) || ISCROSSFILTERED(dim_category)
+VAR PedidosComItens = VALUES(fact_order_items[order_id])
+RETURN IF(
+    PorItens,
+    CALCULATE(
+        DISTINCTCOUNT(fact_orders[order_id]),
+        KEEPFILTERS(fact_orders[commercial] = TRUE()),
+        KEEPFILTERS(TREATAS(PedidosComItens, fact_orders[order_id]))
+    ),
+    CALCULATE(DISTINCTCOUNT(fact_orders[order_id]), KEEPFILTERS(fact_orders[commercial] = TRUE()))
+)
+
+Ticket medio = DIVIDE([Receita produtos], [Pedidos comerciais])
+
+Pagamentos =
+VAR PorItens = ISCROSSFILTERED(dim_product) || ISCROSSFILTERED(dim_category)
+VAR PedidosComItens = VALUES(fact_order_items[order_id])
+RETURN IF(
+    PorItens,
+    CALCULATE(
+        SUM(fact_payments[payment_value]),
+        KEEPFILTERS(fact_orders[commercial] = TRUE()),
+        KEEPFILTERS(TREATAS(PedidosComItens, fact_orders[order_id]))
+    ),
+    CALCULATE(SUM(fact_payments[payment_value]), KEEPFILTERS(fact_orders[commercial] = TRUE()))
+)
+
+Clientes unicos =
+VAR PorItens = ISCROSSFILTERED(dim_product) || ISCROSSFILTERED(dim_category)
+VAR PedidosComItens = VALUES(fact_order_items[order_id])
+RETURN IF(
+    PorItens,
+    CALCULATE(
+        DISTINCTCOUNT(fact_orders[customer_key]),
+        KEEPFILTERS(fact_orders[commercial] = TRUE()),
+        KEEPFILTERS(TREATAS(PedidosComItens, fact_orders[order_id]))
+    ),
+    CALCULATE(DISTINCTCOUNT(fact_orders[customer_key]), KEEPFILTERS(fact_orders[commercial] = TRUE()))
+)
