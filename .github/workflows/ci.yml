@@ -8,11 +8,11 @@ jobs:
   validate:
     runs-on: ubuntu-latest
     steps:
-      - uses: actions/checkout@v4
-      - uses: actions/setup-python@v5
+      - uses: actions/checkout@v5
+      - uses: actions/setup-python@v6
         with:
           python-version: '3.12'
-      - uses: actions/setup-node@v4
+      - uses: actions/setup-node@v6
         with:
           node-version: '22'
           cache: npm
@@ -26,8 +26,16 @@ jobs:
         working-directory: frontend
       - run: npm run build
         working-directory: frontend
-      - run: npx playwright install --with-deps chromium
+      - name: Select Chromium
         working-directory: frontend
+        run: |
+          browser=$(command -v google-chrome || command -v chromium || command -v google-chrome-stable || true)
+          if [ -n "$browser" ]; then
+            "$browser" --version
+            printf 'MAVIH_CHROMIUM=%s\n' "$browser" >> "$GITHUB_ENV"
+          else
+            npx playwright install chromium
+          fi
       - name: Run dashboard smoke tests
         run: |
           python -m uvicorn mavih.api:app --port 3000 >/tmp/mavih-api.log 2>&1 &
