@@ -1,0 +1,43 @@
+name: Mavih CI
+on:
+  push:
+  pull_request:
+permissions:
+  contents: read
+jobs:
+  validate:
+    runs-on: ubuntu-latest
+    steps:
+      - uses: actions/checkout@v5
+      - uses: actions/setup-python@v6
+        with:
+          python-version: '3.12'
+      - uses: actions/setup-node@v6
+        with:
+          node-version: '22'
+          cache: npm
+          cache-dependency-path: frontend/package-lock.json
+      - run: python -m pip install -e '.[dev,notebooks]'
+      - run: ruff check .
+      - run: pytest -q
+      - run: python -m mavih.cli demo
+      - run: python scripts/run_notebooks.py
+      - run: npm ci
+        working-directory: frontend
+      - run: npm run build
+        working-directory: frontend
+      - name: Select Chromium
+        working-directory: frontend
+        run: |
+          browser=$(command -v google-chrome || command -v chromium || command -v google-chrome-stable || true)
+          if [ -n "$browser" ]; then
+            "$browser" --version
+            printf 'MAVIH_CHROMIUM=%s\n' "$browser" >> "$GITHUB_ENV"
+          else
+            npx playwright install chromium
+          fi
+      - name: Run dashboard smoke tests
+        run: |
+          python -m uvicorn mavih.api:app --port 3000 >/tmp/mavih-api.log 2>&1 &
+          curl -fsS --retry 15 --retry-connrefused --retry-delay 1 http://127.0.0.1:3000/api/health
+          npm --prefix frontend test

@@ -1,0 +1,30 @@
+version: 2
+sources:
+  - name: warehouse
+    schema: gold
+    tables:
+      - name: sales_items
+      - name: order_service
+models:
+  - name: daily_commerce
+    columns:
+      - name: purchase_date
+        data_tests: [unique, not_null]
+      - name: product_revenue
+        data_tests: [not_null]
+  - name: review_service
+    columns:
+      - name: order_id
+        data_tests:
+          - unique
+          - not_null
+          - relationships:
+              arguments:
+                to: source('warehouse', 'order_service')
+                field: order_id
+      - name: late
+        data_tests:
+          - accepted_values:
+              arguments:
+                values: [true, false]
+                quote: false
