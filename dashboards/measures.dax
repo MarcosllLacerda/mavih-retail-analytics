@@ -48,3 +48,32 @@ RETURN IF(
     ),
     CALCULATE(DISTINCTCOUNT(fact_orders[customer_key]), KEEPFILTERS(fact_orders[commercial] = TRUE()))
 )
+
+// A diferença só é comparável quando a receita abrange todos os itens dos pedidos.
+Diferenca pagamentos produtos frete =
+VAR RecorteItens =
+    ISCROSSFILTERED(dim_product)
+        || ISCROSSFILTERED(dim_category)
+        || ISCROSSFILTERED(dim_seller)
+RETURN
+    IF(
+        NOT RecorteItens,
+        [Pagamentos] - [Receita produtos] - [Frete]
+    )
+
+Clientes recorrentes =
+VAR PorItens = ISCROSSFILTERED(dim_product) || ISCROSSFILTERED(dim_category)
+VAR PedidosComItens = VALUES(fact_order_items[order_id])
+VAR Elegiveis =
+    FILTER(
+        fact_orders,
+        fact_orders[commercial] = TRUE()
+            && (NOT PorItens || fact_orders[order_id] IN PedidosComItens)
+    )
+VAR PorCliente =
+    GROUPBY(
+        Elegiveis,
+        fact_orders[customer_key],
+        "TotalPedidos", COUNTX(CURRENTGROUP(), 1)
+    )
+RETURN COUNTROWS(FILTER(PorCliente, [TotalPedidos] > 1))

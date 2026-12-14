@@ -57,7 +57,10 @@ Os CSVs Olist foram gerados em `data/processed/power-bi/olist/`. Reproduza com
 `MAVIH_DB=data/processed/olist.duckdb .venv/bin/python -m mavih.cli export-bi --output data/processed/power-bi/olist`.
 No Desktop, valide o modelo sem filtros contra R$ 13.494.400,74 em produtos,
 R$ 2.241.126,29 em frete, R$ 15.739.137,01 em pagamentos e 98.207 pedidos
-comerciais. Importe a dimensão de CEP em uma página de qualidade geográfica
+comerciais. A medida de recorrência deve mostrar 2.888 clientes.
+A diferença entre pagamentos, receita e frete deve ser R$ 3.609,98 antes de
+filtrar itens. Essa última medida fica vazia quando o contexto restringe itens
+por categoria, produto ou vendedor. Importe a dimensão de CEP em uma página de qualidade geográfica
 se necessário. As relações comerciais existentes usam UF do cliente.
 
 Após configurar as relações, cole as medidas em **Modelagem → Nova medida**.
